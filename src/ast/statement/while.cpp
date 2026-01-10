@@ -1,0 +1,33 @@
+#include "ast/statement/while.hpp"
+#include "ext.hpp"
+#include "debug.hpp"
+
+namespace AST::Statements {
+	statement_return_t While::codegen(FunctionScope *scope) {
+		llvm::Value *loopCondition = condition->getValue(scope);
+		if (!loopCondition)
+			return nullptr;
+
+		loopCondition = IRBuilder->CreateICmpNE(loopCondition, llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, 0)), DEBUG_TWINE("loopcond"));
+
+		llvm::BasicBlock *loopBasicBlock = llvm::BasicBlock::Create(*LLVMContext, DEBUG_TWINE("loop"), scope->function);
+		llvm::BasicBlock *afterBasickBlock = llvm::BasicBlock::Create(*LLVMContext, DEBUG_TWINE("afterloop"), scope->function);
+
+		IRBuilder->CreateCondBr(loopCondition, loopBasicBlock, afterBasickBlock);
+
+		IRBuilder->SetInsertPoint(loopBasicBlock);
+		for (auto &statement : body)
+			statement->codegen(scope);
+
+		loopCondition = condition->getValue(scope);
+		if (!loopCondition)
+			return nullptr;
+
+		loopCondition = IRBuilder->CreateICmpNE(loopCondition, llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, 0)), DEBUG_TWINE("loopcond"));
+
+		IRBuilder->CreateCondBr(loopCondition, loopBasicBlock, afterBasickBlock);
+		IRBuilder->SetInsertPoint(afterBasickBlock);
+
+		return nullptr;
+	}
+}
