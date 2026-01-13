@@ -2,11 +2,13 @@ CXX			= clang++
 YACC		= bison
 LEX			= flex
 LLVMCONFIG	= llvm-config
+ALD			= $(LD)
 
 DIR_SRC			= src
 DIR_INCLUDE		= include
-DIR_BUILD 		= build
+DIR_BUILD		= build
 DIR_BUILD_SRC	= $(DIR_BUILD)/src
+DIR_ARNOLDTIME	= arnoldtime
 
 CPPFLAGS	= -I$(DIR_INCLUDE) -I$(DIR_BUILD_SRC)
 CXXFLAGS	= `$(LLVMCONFIG) --cppflags` -std=c++17
@@ -17,6 +19,11 @@ LFLAGS		= -F
 
 ifneq ($(origin DEBUG),undefined)
 	CPPFLAGS += -DDEBUG
+endif
+
+include $(DIR_ARNOLDTIME)/arch.mk
+ifeq ($(ARCH),C)
+	ALD = $(CC)
 endif
 
 SOURCES	= $(shell find $(DIR_SRC) -type f -name '*.cpp')
@@ -38,9 +45,12 @@ $(DIR_BUILD_SRC)/parser.cpp	: $(DIR_BUILD_SRC)/ast.hpp
 $(DIR_BUILD_SRC)/parser.hpp	:| $(DIR_BUILD_SRC)/parser.cpp
 $(DIR_BUILD_SRC)/lexer.h	:| $(DIR_BUILD_SRC)/tokens.cpp
 
-%: %.arnoldc arnoldtime/builtin.c arnoldcc
+%: %.arnoldc $(DIR_ARNOLDTIME)/arnoldtime.a arnoldcc
 	./arnoldcc -o $@.o $<
-	$(CC) $@.o arnoldtime/builtin.c -o $@
+	$(ALD) $@.o $(DIR_ARNOLDTIME)/arnoldtime.a -o $@
+
+$(DIR_ARNOLDTIME)/arnoldtime.a: $(DIR_ARNOLDTIME)
+	$(MAKE) -C $< $(@F)
 
 $(DIR_BUILD)/%.o: $(DIR_SRC)/%.cpp | $(DIR_BUILD_SRC)
 	$(COMPILE.cc) -o $@ $<

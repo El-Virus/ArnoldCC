@@ -12,21 +12,25 @@ Once `arnoldcc` has been compiled (by running `make`), the Makefile provides a t
 ## Compilation Dependencies
 - A Linux-based system (may also work on UNIX-based systems)
 - GNU Make, GNU Find
+- GNU Binutils (for ArnoldTime)
 - LLVM 18 (may also work with other versions)
 - Clang++
 - Flex, GNU Bison
 
 Commandline for Debian-based distros:
-`apt install make findutils llvm-18-dev clang-18 flex bison`
+`apt install make findutils binutils llvm-18-dev clang-18 flex bison`
 
 ## ArnoldTime
 ArnoldTime is the runtime required by ArnoldC to run on top of Linux.
 It handles IO and program initialization.
 
-ArnoldTime is not yet implemented and is currenly a wrapper to the C standard library and runtime.
+Currently, ArnoldTime is implemented for the following architectures:
+- x86_64
+- i686
+
+For unimplemented architectures, ArnoldTime runs on top of the C standard library and runtime.
 
 ## TODO
 - Write a more detailed ArnoldC specification
 - Add unit tests
-- Implement ArnoldTime
 - Implement ACC (wrapper for cpp, arnoldcc & ld)
