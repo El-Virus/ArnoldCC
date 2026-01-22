@@ -7,10 +7,13 @@ namespace AST::Statements {
 	statement_return_t FunctionCall::codegen(FunctionScope *scope) {
 		llvm::Function *callee = ResolveCallee();
 		if (!callee)
-			throw new CompilerError("Unknown function referenced");
+			throw new CompilerError("Unknown function (" + callee->getName().str() + ") referenced");
 
 		if (callee->arg_size() != arguments.size())
-			throw new CompilerError("Incorrect # of arguments passed");
+			throw new CompilerError("Incorrect # of arguments passed (to " + callee->getName().str() + ")");
+
+		if (returnVariable.has_value() && callee->getReturnType()->isVoidTy())
+			throw new CompilerError("Attempting to store return value of void function (" + callee->getName().str() + ")");
 
 		size_t arguments_sz = arguments.size();
 		std::vector<llvm::Value *> argumentVector(arguments_sz);

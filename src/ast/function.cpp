@@ -1,5 +1,7 @@
 #include "ast/function.hpp"
+#include "util/blockgen.hpp"
 #include "ext.hpp"
+#include "cerror.hpp"
 #include "debug.hpp"
 #include <llvm/IR/Verifier.h>
 #include <variant>
@@ -25,22 +27,16 @@ namespace AST {
 			IRBuilder->CreateStore(&argument, alloca);
 		}
 
-		statement_return_t ret;
-		for (auto &statement : body)
-			ret = statement->codegen(scope);
+		llvm::Value *returnValue = nullptr;
+		if (function->getReturnType()->isIntegerTy())
+			returnValue = llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, 0, true));
 
-		if (!std::holds_alternative<llvm::ReturnInst *>(ret)) {
-			if (function->getReturnType()->isVoidTy()) {
-				IRBuilder->CreateRetVoid();
-			} else /*if (TheFunction->getReturnType()->isIntegerTy())*/ {
-				IRBuilder->CreateRet(llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, 0, true)));
-			}
-		}
+		blockCodegen(body, llvm::ReturnInst::Create(*LLVMContext, returnValue), scope);
 
 		if (llvm::verifyFunction(*function, &llvm::errs())) {
 			function->eraseFromParent();
 			delete scope;
-			return nullptr;
+			throw new CompilerError("Error while verifying function");
 		}
 
 		functionPassManager->run(*function, *functionAnalysisManager);

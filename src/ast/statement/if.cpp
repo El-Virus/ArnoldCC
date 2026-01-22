@@ -1,4 +1,5 @@
 #include "ast/statement/if.hpp"
+#include "util/blockgen.hpp"
 #include "ext.hpp"
 #include "debug.hpp"
 
@@ -22,17 +23,13 @@ namespace AST::Statements {
 		}
 
 		IRBuilder->SetInsertPoint(thenBasicBlock);
-		for (auto &statement : thenBody)
-			statement->codegen(scope);
-		IRBuilder->CreateBr(mergeBasicBlock);
+		blockCodegen(thenBody, llvm::BranchInst::Create(mergeBasicBlock), scope);
 
 		if (!elseBody.empty()) {
 			scope->function->insert(scope->function->end(), elseBasicBlock);
 
 			IRBuilder->SetInsertPoint(elseBasicBlock);
-			for (auto &statement : elseBody)
-				statement->codegen(scope);
-			IRBuilder->CreateBr(mergeBasicBlock);
+			blockCodegen(elseBody, llvm::BranchInst::Create(mergeBasicBlock), scope);
 		}
 
 		scope->function->insert(scope->function->end(), mergeBasicBlock);
