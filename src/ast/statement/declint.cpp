@@ -3,10 +3,14 @@
 
 namespace AST::Statements {
 	statement_return_t DeclareInt::codegen(FunctionScope *scope) {
+		llvm::Value *value = nullptr;
+		if (initialValue.has_value())
+			value = initialValue->get()->getValue(scope);
+
 		llvm::AllocaInst *alloca = scope->createVariable(name);
 
-		if (initialValue.has_value())
-			IRBuilder->CreateStore(llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, *initialValue, true)), alloca);
+		if (value != nullptr)
+			IRBuilder->CreateStore(value, alloca);
 
 		return alloca;
 	}

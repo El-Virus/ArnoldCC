@@ -111,7 +111,7 @@ funcall		: CALL IDENTIFIER operands { $$ = std::make_unique<AST::Statements::Fun
 return		: RETURN operand { $$ = std::make_unique<AST::Statements::Return>($2); };
 
 declaration	: DINT IDENTIFIER { $$ = std::make_unique<AST::Statements::DeclareInt>($2); }
-			| DINT IDENTIFIER INIVAL INTEGER { $$ = std::make_unique<AST::Statements::DeclareInt>($2, $4); };
+			| DINT IDENTIFIER INIVAL operand { $$ = std::make_unique<AST::Statements::DeclareInt>($2, $4); };
 
 operation	: VARASSBEGIN IDENTIFIER opset VARASSEND { $$ = std::make_unique<AST::Statements::Operation>($2, $3); };
 
