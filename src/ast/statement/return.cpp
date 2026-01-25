@@ -3,7 +3,7 @@
 #include "ext.hpp"
 
 namespace AST::Statements {
-	statement_return_t Return::codegen(FunctionScope *scope) {
+	statement_return_t Return::codegen(Scope *scope) {
 		if (scope->function->getReturnType()->isVoidTy())
 			throw new CompilerError("Return statement in void function");
 

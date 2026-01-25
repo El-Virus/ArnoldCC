@@ -8,7 +8,7 @@ namespace AST {
 		private:
 			std::unique_ptr<AST::Prototype> prototype;
 			std::vector<std::unique_ptr<AST::Statement>> body;
-			FunctionScope *scope;
+			Scope *scope;
 
 		public:
 			Function(std::unique_ptr<AST::Prototype> Proto, std::vector<std::unique_ptr<AST::Statement>> Body)

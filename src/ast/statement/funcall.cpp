@@ -4,7 +4,7 @@
 #include "debug.hpp"
 
 namespace AST::Statements {
-	statement_return_t FunctionCall::codegen(FunctionScope *scope) {
+	statement_return_t FunctionCall::codegen(Scope *scope) {
 		llvm::Function *callee = ResolveCallee();
 		if (!callee)
 			throw new CompilerError("Unknown function (" + callee->getName().str() + ") referenced");

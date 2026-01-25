@@ -2,7 +2,7 @@
 #include "ext.hpp"
 #include "debug.hpp"
 
-llvm::Value *Operand::getValue(FunctionScope *scope) {
+llvm::Value *Operand::getValue(Scope *scope) {
 	if (std::holds_alternative<int16_t>(Value)) {
 		return llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, std::get<int16_t>(Value), true));
 	} else if (std::holds_alternative<std::string>(Value)) {

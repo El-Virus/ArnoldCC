@@ -3,7 +3,7 @@
 #include "debug.hpp"
 
 namespace AST::Operators::Arithmetic {
-	llvm::Value *Multiplication::codegen(FunctionScope *scope, llvm::Value *base) {
+	llvm::Value *Multiplication::codegen(Scope *scope, llvm::Value *base) {
 		llvm::Value *opval = operand->getValue(scope);
 		return IRBuilder->CreateMul(base, opval, DEBUG_TWINE("mulop"));
 	}

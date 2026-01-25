@@ -10,6 +10,6 @@ namespace AST::Statements {
 		public:
 			Return(std::unique_ptr<Operand> Value) : value(std::move(Value)) {}
 
-			statement_return_t codegen(FunctionScope *scope) override;
+			statement_return_t codegen(Scope *scope) override;
 	};
 }

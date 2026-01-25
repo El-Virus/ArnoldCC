@@ -4,10 +4,12 @@
 #include "debug.hpp"
 
 namespace AST::Statements {
-	statement_return_t While::codegen(FunctionScope *scope) {
+	statement_return_t While::codegen(Scope *scope) {
 		llvm::Value *loopCondition = condition->getValue(scope);
 		if (!loopCondition)
 			return nullptr;
+
+		Scope *bodyScope = new Scope(scope);
 
 		loopCondition = IRBuilder->CreateICmpNE(loopCondition, llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, 0)), DEBUG_TWINE("loopcond"));
 
@@ -17,8 +19,9 @@ namespace AST::Statements {
 		IRBuilder->CreateCondBr(loopCondition, loopBasicBlock, afterBasickBlock);
 
 		IRBuilder->SetInsertPoint(loopBasicBlock);
-		llvm::Instruction *last = statementReturnToInstruction(blockCodegen(body, nullptr, scope));
+		llvm::Instruction *last = blockCodegen(body, nullptr, bodyScope);
 
+		//TODO: Contemplate if we want to emit a warning if this is the case
 		if (last == nullptr || !last->isTerminator()) {
 			loopCondition = condition->getValue(scope);
 			if (!loopCondition)
@@ -29,7 +32,9 @@ namespace AST::Statements {
 			IRBuilder->CreateCondBr(loopCondition, loopBasicBlock, afterBasickBlock);
 		}
 		IRBuilder->SetInsertPoint(afterBasickBlock);
+		bodyScope->emitLifetimeEnd();
 
+		delete bodyScope;
 		return nullptr;
 	}
 }

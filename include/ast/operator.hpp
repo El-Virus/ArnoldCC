@@ -9,5 +9,5 @@ class Operator {
 		virtual ~Operator() = default;
 		Operator(std::unique_ptr<Operand> operand) : operand(std::move(operand)) {}
 
-		virtual llvm::Value *codegen(FunctionScope *scope, llvm::Value *val) = 0;
+		virtual llvm::Value *codegen(Scope *scope, llvm::Value *val) = 0;
 };

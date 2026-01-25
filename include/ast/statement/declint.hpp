@@ -13,6 +13,6 @@ namespace AST::Statements {
 			DeclareInt(std::string Name) : name(Name) {};
 			DeclareInt(std::string Name, std::unique_ptr<Operand> IniVal) : name(Name), initialValue(std::move(IniVal)) {}
 
-			statement_return_t codegen(FunctionScope *scope) override;
+			statement_return_t codegen(Scope *scope) override;
 	};
 }

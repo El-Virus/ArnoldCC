@@ -2,7 +2,7 @@
 #include "ext.hpp"
 
 namespace AST::Statements {
-	statement_return_t DeclareInt::codegen(FunctionScope *scope) {
+	statement_return_t DeclareInt::codegen(Scope *scope) {
 		llvm::Value *value = nullptr;
 		if (initialValue.has_value())
 			value = initialValue->get()->getValue(scope);

@@ -12,6 +12,6 @@ namespace AST::Statements {
 			If(std::unique_ptr<Operand> Cond, std::vector<std::unique_ptr<AST::Statement>> Then, std::vector<std::unique_ptr<AST::Statement>> Else)
 				: condition(std::move(Cond)), thenBody(std::move(Then)), elseBody(std::move(Else)) {}
 
-			statement_return_t codegen(FunctionScope *scope) override;
+			statement_return_t codegen(Scope *scope) override;
 	};
 }

@@ -13,5 +13,5 @@ class Operand {
 		Operand(std::string Value) : Value(Value) {}
 		Operand(char *Value) : Value(Value) {}
 
-		llvm::Value *getValue(FunctionScope *scope);
+		llvm::Value *getValue(Scope *scope);
 };

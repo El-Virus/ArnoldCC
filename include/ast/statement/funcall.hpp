@@ -15,6 +15,6 @@ namespace AST::Statements {
 			FunctionCall(std::function<llvm::Function*()> Resolver, std::vector<std::unique_ptr<Operand>> Args, std::string Return)
 				: ResolveCallee(Resolver), arguments(std::move(Args)), returnVariable(Return) {};
 
-			statement_return_t codegen(FunctionScope *scope) override;
+			statement_return_t codegen(Scope *scope) override;
 	};
 }

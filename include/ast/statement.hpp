@@ -27,6 +27,6 @@ namespace AST {
 		public:
 			virtual ~Statement() = default;
 
-			virtual statement_return_t codegen(FunctionScope *scope) = 0;
+			virtual statement_return_t codegen(Scope *scope) = 0;
 	};
 }

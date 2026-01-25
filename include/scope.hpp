@@ -3,16 +3,20 @@
 #include <llvm/IR/Function.h>
 #include <map>
 
-class FunctionScope {
+class Scope {
 	private:
 		std::map<std::string, llvm::AllocaInst *> variables;
+		Scope *parent = nullptr;
 
 	public:
 		llvm::Function *const function;
 
 	public:
+		bool hasVariable(std::string varName);
 		llvm::AllocaInst *createVariable(std::string varName);
 		llvm::AllocaInst *getVariable(std::string varName);
+		void emitLifetimeEnd();
 
-		FunctionScope(llvm::Function *Function) : function(Function) {};
+		Scope(llvm::Function *Function) : function(Function) {};
+		Scope(Scope *parent) : function(parent->function), parent(parent) {};
 };

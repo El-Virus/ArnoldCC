@@ -4,10 +4,12 @@
 #include "debug.hpp"
 
 namespace AST::Statements {
-	statement_return_t If::codegen(FunctionScope *scope) {
+	statement_return_t If::codegen(Scope *scope) {
 		llvm::Value *conditionValue = condition->getValue(scope);
 		if (!conditionValue)
 			return nullptr;
+
+		Scope *thenScope = new Scope(scope);
 
 		conditionValue = IRBuilder->CreateICmpNE(conditionValue, llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, 0)), DEBUG_TWINE("ifcond"));
 
@@ -23,18 +25,27 @@ namespace AST::Statements {
 		}
 
 		IRBuilder->SetInsertPoint(thenBasicBlock);
-		blockCodegen(thenBody, llvm::BranchInst::Create(mergeBasicBlock), scope);
+		llvm::Instruction *last = blockCodegen(thenBody, llvm::BranchInst::Create(mergeBasicBlock), thenScope);
+		IRBuilder->SetInsertPoint(last);
+		thenScope->emitLifetimeEnd();
 
 		if (!elseBody.empty()) {
+			Scope *elseScope = new Scope(scope);
+
 			scope->function->insert(scope->function->end(), elseBasicBlock);
 
 			IRBuilder->SetInsertPoint(elseBasicBlock);
-			blockCodegen(elseBody, llvm::BranchInst::Create(mergeBasicBlock), scope);
+			last = blockCodegen(elseBody, llvm::BranchInst::Create(mergeBasicBlock), elseScope);
+			IRBuilder->SetInsertPoint(last);
+			elseScope->emitLifetimeEnd();
+
+			delete elseScope;
 		}
 
 		scope->function->insert(scope->function->end(), mergeBasicBlock);
 		IRBuilder->SetInsertPoint(mergeBasicBlock);
 
+		delete thenScope;
 		return nullptr;
 	}
 }

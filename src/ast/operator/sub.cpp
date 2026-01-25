@@ -3,7 +3,7 @@
 #include "debug.hpp"
 
 namespace AST::Operators::Arithmetic {
-	llvm::Value *Substraction::codegen(FunctionScope *scope, llvm::Value *base) {
+	llvm::Value *Substraction::codegen(Scope *scope, llvm::Value *base) {
 		llvm::Value *opval = operand->getValue(scope);
 		return IRBuilder->CreateSub(base, opval, DEBUG_TWINE("subop"));
 	}

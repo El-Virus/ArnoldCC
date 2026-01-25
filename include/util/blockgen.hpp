@@ -3,8 +3,8 @@
 #include "ext.hpp"
 #include "scope.hpp"
 
-inline AST::statement_return_t blockCodegen(const std::vector<std::unique_ptr<AST::Statement>> &body,
-											llvm::Instruction *terminator, FunctionScope *scope) {
+inline llvm::Instruction *blockCodegen(const std::vector<std::unique_ptr<AST::Statement>> &body,
+										llvm::Instruction *terminator, Scope *scope) {
 	for (auto &statement : body) {
 		AST::statement_return_t ret = statement->codegen(scope);
 
@@ -13,7 +13,7 @@ inline AST::statement_return_t blockCodegen(const std::vector<std::unique_ptr<AS
 			if (terminator != nullptr)
 				terminator->deleteValue();
 
-			return ret;
+			return instruction;
 		}
 	}
 

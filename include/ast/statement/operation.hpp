@@ -12,6 +12,6 @@ namespace AST::Statements {
 			Operation(std::string Operand, std::vector<std::unique_ptr<Operator>> Operators)
 				: operand(Operand), operators(std::move(Operators)) {}
 
-			statement_return_t codegen(FunctionScope *scope) override;
+			statement_return_t codegen(Scope *scope) override;
 	};
 }

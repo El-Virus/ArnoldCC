@@ -12,6 +12,6 @@ namespace AST::Statements {
 			While(std::unique_ptr<Operand> Cond, std::vector<std::unique_ptr<AST::Statement>> Body)
 				: condition(std::move(Cond)), body(std::move(Body)) {}
 
-			statement_return_t codegen(FunctionScope *scope) override;
+			statement_return_t codegen(Scope *scope) override;
 	};
 }
