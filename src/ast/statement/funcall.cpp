@@ -20,7 +20,7 @@ namespace AST::Statements {
 		for (size_t i = 0; i < arguments_sz; ++i)
 			argumentVector[i] = arguments[i]->getValue(scope);
 
-		llvm::CallInst *call = IRBuilder->CreateCall(callee, argumentVector, DEBUG_TWINE("callret"));
+		llvm::CallInst *call = IRBuilder->CreateCall(callee, argumentVector, DEBUG_TWINE(callee->getReturnType()->isVoidTy() ? "" : "callret"));
 
 		if (returnVariable.has_value()) {
 			llvm::AllocaInst *alloca = scope->getVariable(*returnVariable);

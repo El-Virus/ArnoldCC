@@ -34,6 +34,9 @@ namespace AST {
 		blockCodegen(body, llvm::ReturnInst::Create(*LLVMContext, returnValue), scope);
 
 		if (llvm::verifyFunction(*function, &llvm::errs())) {
+#ifdef DEBUG
+			function->dump();
+#endif
 			function->eraseFromParent();
 			delete scope;
 			throw new CompilerError("Error while verifying function");

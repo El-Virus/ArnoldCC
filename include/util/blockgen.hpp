@@ -4,23 +4,21 @@
 #include "scope.hpp"
 
 inline AST::statement_return_t blockCodegen(const std::vector<std::unique_ptr<AST::Statement>> &body,
-											AST::statement_return_t terminator, FunctionScope *scope) {
-	llvm::Instruction *terminatorInstruction = AST::statementReturnToInstruction(terminator);
-
+											llvm::Instruction *terminator, FunctionScope *scope) {
 	for (auto &statement : body) {
 		AST::statement_return_t ret = statement->codegen(scope);
 
 		llvm::Instruction *instruction = AST::statementReturnToInstruction(ret);
 		if (instruction != nullptr && instruction->isTerminator()) {
-			if (terminatorInstruction != nullptr)
-				terminatorInstruction->deleteValue();
+			if (terminator != nullptr)
+				terminator->deleteValue();
 
 			return ret;
 		}
 	}
 
-	if (terminatorInstruction != nullptr)
-		IRBuilder->Insert(terminatorInstruction);
+	if (terminator != nullptr)
+		IRBuilder->Insert(terminator);
 
 	return terminator;
 }
