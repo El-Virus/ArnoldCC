@@ -46,7 +46,7 @@ inline uint32_t __ns_atou32(const char *str) {
 int16_t __ns_atoi16(const char *str) {
 	bool sign = (str[0] == '-');
 	uint32_t num = __ns_atou32(&str[sign]);
-	
+
 	if (sign)
 		return -num;
 	return num;

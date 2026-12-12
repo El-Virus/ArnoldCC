@@ -1,5 +1,5 @@
 ifeq ($(origin ARCH),undefined)
-	ARCH = $(shell $(CC) -dumpmachine | awk -F '-' '{print $$1}')
+	ARCH = $(shell $(CC) -dumpmachine | cut -d- -f1)
 endif
 
 pwd := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
