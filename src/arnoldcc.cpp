@@ -71,7 +71,7 @@ inline void InitializeModuleAndManagers() {
 
 std::vector<std::unique_ptr<AST::Function>> program;
 
-char *source_file;
+char *base_source_file;
 
 enum parameter_ids {
 	param_target = 1,
@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
 		if (argc <= optind)
 			usage(argv[0]);
 
-		source_file = argv[optind];
+		base_source_file = argv[optind];
 	}
 
 #ifdef CROSS_ARCH
@@ -141,10 +141,12 @@ int main(int argc, char **argv) {
 #endif
 	InitializeModuleAndManagers();
 
-	yyin = fopen(source_file, "r");
-	if (yyin == NULL) {
-		fprintf(stderr, "Could not open %s: %s\n", source_file, strerror(errno));
-		return errno;
+	if (strcmp(base_source_file, "-")) {
+		yyin = fopen(base_source_file, "r");
+		if (yyin == NULL) {
+			fprintf(stderr, "Could not open %s: %s\n", base_source_file, strerror(errno));
+			return errno;
+		}
 	}
 
 	yy::parser parse(program);
@@ -157,9 +159,9 @@ int main(int argc, char **argv) {
 			function->codegen();
 		} catch (CompilerError *exception) {
 			//TODO: If possible, print source line for CompilerErrors
-			fprintf(stderr, "\033[1m%s:%s: \033[1;31merror:\033[0m %s\n", source_file, function->getName().c_str(), exception->what());
+			fprintf(stderr, "\033[1m%s:%s: \033[1;31merror:\033[0m %s\n", base_source_file, function->getName().c_str(), exception->what());
 			return 1;
-		} 
+		}
 	}
 
 #ifdef DEBUG

@@ -1,5 +1,6 @@
 %require "3.2"
 %language "c++"
+%locations
 %define api.value.type variant
 %define api.token.constructor
 %define api.value.automove
@@ -17,16 +18,18 @@
 %code {
 	#include "lexer.h"
 
-	extern char *source_file;
 	std::string protoName = "<UNSET>";
 
-	void yy::parser::error(const std::string &s) {
-		std::fprintf(stderr, "\033[1m%s:%s:%u: \033[1;31merror:\033[1;39m %s\033[0m\n", source_file, protoName.c_str(), yylineno, s.c_str());
+	void yy::parser::error(const location_type& loc, const std::string &s) {
+		std::fprintf(stderr, "\033[1m%s:%s:%u: \033[1;31merror:\033[1;39m %s\033[0m\n",
+						loc.begin.filename->c_str(), protoName.c_str(), loc.begin.line, s.c_str());
 
 		std::rewind(yyin);
-		unsigned line = 1;
-		while ((line += std::fgetc(yyin) == '\n') < yylineno);
-		while (std::fputc(std::fgetc(yyin), stderr) != '\n');
+		unsigned line = 1, ch;
+		while ((line += std::fgetc(yyin) == '\n') < loc.begin.line);
+		do {
+			ch = std::fgetc(yyin);
+		} while (std::fputc((ch != EOF) ? ch : '\n', stderr) != '\n');
 
 		std::exit(1);
 	}
