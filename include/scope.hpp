@@ -1,4 +1,6 @@
 #pragma once
+#include "location.hpp"
+
 #include <llvm/IR/Instructions.h>
 #include <llvm/IR/Function.h>
 #include <map>
@@ -13,8 +15,8 @@ class Scope {
 
 	public:
 		bool hasVariable(std::string varName);
-		llvm::AllocaInst *createVariable(std::string varName);
-		llvm::AllocaInst *getVariable(std::string varName);
+		llvm::AllocaInst *createVariable(std::string varName, const yy::location *location = nullptr);
+		llvm::AllocaInst *getVariable(std::string varName, const yy::location *location = nullptr);
 		void emitLifetimeEnd();
 
 		Scope(llvm::Function *Function) : function(Function) {};

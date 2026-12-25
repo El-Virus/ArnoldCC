@@ -7,7 +7,7 @@ llvm::Value *Operand::getValue(Scope *scope) {
 		return llvm::ConstantInt::get(*LLVMContext, llvm::APInt(16, std::get<int16_t>(Value), true));
 	} else if (std::holds_alternative<std::string>(Value)) {
 		std::string name = std::get<std::string>(Value);
-		llvm::AllocaInst *alloca = scope->getVariable(name);
+		llvm::AllocaInst *alloca = scope->getVariable(name, &meta.location);
 
 		return IRBuilder->CreateLoad(llvm::Type::getInt16Ty(*LLVMContext), alloca, DEBUG_TWINE(name));
 	} else if (std::holds_alternative<char *>(Value)) {

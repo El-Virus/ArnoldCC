@@ -1,7 +1,6 @@
 #pragma once
 #include "ast/statement.hpp"
 #include "ast/operand.hpp"
-#include <cstdint>
 
 namespace AST::Statements {
 	class DeclareInt : public AST::Statement {

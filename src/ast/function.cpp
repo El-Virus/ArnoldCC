@@ -15,13 +15,14 @@ namespace AST {
 
 		if (!function)
 			return nullptr;
-		
+
 		scope = new Scope(function);
 
 		llvm::BasicBlock *entryBlock = llvm::BasicBlock::Create(*LLVMContext, DEBUG_TWINE("entry"), function);
 		IRBuilder->SetInsertPoint(entryBlock);
 
 		for (auto &argument : function->args()) {
+			//TODO: Track argument locations
 			llvm::AllocaInst *alloca = scope->createVariable(argument.getName().str());
 
 			IRBuilder->CreateStore(&argument, alloca);

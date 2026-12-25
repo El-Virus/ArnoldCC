@@ -1,5 +1,6 @@
 #pragma once
 #include "scope.hpp"
+#include "meta.hpp"
 #include <variant>
 
 namespace AST {
@@ -23,7 +24,7 @@ namespace AST {
 		}, statementReturn);
 	}
 
-	class Statement {
+	class Statement : public MetaContainer {
 		public:
 			virtual ~Statement() = default;
 

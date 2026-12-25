@@ -36,14 +36,15 @@ all: arnoldcc
 arnoldcc: $(OBJECTS)
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-$(DIR_BUILD)/arnoldcc.o		: $(DIR_BUILD_SRC)/parser.hpp $(DIR_BUILD_SRC)/lexer.h
-$(DIR_BUILD)/ast/operator.o	: $(DIR_BUILD_SRC)/parser.hpp
-$(DIR_BUILD)/tokens.o		: $(DIR_BUILD_SRC)/parser.hpp
-$(DIR_BUILD)/parser.o		: $(DIR_BUILD_SRC)/lexer.h
-$(DIR_BUILD_SRC)/parser.cpp	: $(DIR_BUILD_SRC)/ast.hpp
+$(DIR_BUILD)/arnoldcc.o			: $(DIR_BUILD_SRC)/parser.hpp $(DIR_BUILD_SRC)/lexer.h
+$(DIR_BUILD)/ast/operator.o		: $(DIR_BUILD_SRC)/parser.hpp
+$(DIR_BUILD)/tokens.o			: $(DIR_BUILD_SRC)/parser.hpp
+$(DIR_BUILD)/parser.o			: $(DIR_BUILD_SRC)/lexer.h
+$(DIR_BUILD_SRC)/parser.cpp		: $(DIR_BUILD_SRC)/ast.hpp
 
-$(DIR_BUILD_SRC)/parser.hpp	:| $(DIR_BUILD_SRC)/parser.cpp
-$(DIR_BUILD_SRC)/lexer.h	:| $(DIR_BUILD_SRC)/tokens.cpp
+$(DIR_BUILD_SRC)/parser.hpp		:| $(DIR_BUILD_SRC)/parser.cpp
+$(DIR_BUILD_SRC)/location.hpp	:| $(DIR_BUILD_SRC)/parser.cpp
+$(DIR_BUILD_SRC)/lexer.h		:| $(DIR_BUILD_SRC)/tokens.cpp
 
 %: %.arnoldc $(DIR_ARNOLDTIME)/arnoldtime.a arnoldcc
 	./arnoldcc -o $@.o $<
@@ -52,7 +53,7 @@ $(DIR_BUILD_SRC)/lexer.h	:| $(DIR_BUILD_SRC)/tokens.cpp
 $(DIR_ARNOLDTIME)/arnoldtime.a: $(DIR_ARNOLDTIME)
 	$(MAKE) -C $< $(@F)
 
-$(DIR_BUILD)/%.o: $(DIR_SRC)/%.cpp | $(DIR_BUILD_SRC)
+$(DIR_BUILD)/%.o: $(DIR_SRC)/%.cpp | $(DIR_BUILD_SRC) $(DIR_BUILD_SRC)/location.hpp
 	$(COMPILE.cc) -o $@ $<
 
 $(DIR_BUILD)/%.o: $(DIR_BUILD_SRC)/%.cpp | $(DIR_BUILD_SRC)

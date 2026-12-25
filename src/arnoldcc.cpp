@@ -69,9 +69,28 @@ inline void InitializeModuleAndManagers() {
 	//TODO: Add Module Passes
 }
 
-std::vector<std::unique_ptr<AST::Function>> program;
-
 char *base_source_file;
+
+void reportError(const yy::location *location, const char *proto, const char *message) {
+	if (location == nullptr) {
+		std::fprintf(stderr, "\033[1m%s:%s: \033[1;31merror:\033[1;39m %s\033[0m\n",
+						base_source_file, proto, message);
+		return;
+	}
+	std::fprintf(stderr, "\033[1m%s:%s:%u: \033[1;31merror:\033[1;39m %s\033[0m\n",
+					location->begin.filename->c_str(), proto, location->begin.line, message);
+
+	if (yyin == nullptr)
+		return;
+	std::rewind(yyin);
+	unsigned line = 1, ch;
+	while ((line += std::fgetc(yyin) == '\n') < location->begin.line);
+	do {
+		ch = std::fgetc(yyin);
+	} while (std::fputc((ch != EOF) ? ch : '\n', stderr) != '\n');
+}
+
+std::vector<std::unique_ptr<AST::Function>> program;
 
 enum parameter_ids {
 	param_target = 1,
@@ -152,17 +171,16 @@ int main(int argc, char **argv) {
 	yy::parser parse(program);
 	parse();
 
-	fclose(yyin);
-
 	for (auto &function : program) {
 		try {
 			function->codegen();
 		} catch (CompilerError *exception) {
-			//TODO: If possible, print source line for CompilerErrors
-			fprintf(stderr, "\033[1m%s:%s: \033[1;31merror:\033[0m %s\n", base_source_file, function->getName().c_str(), exception->what());
+			reportError(exception->where(), function->getName().c_str(), exception->what());
 			return 1;
 		}
 	}
+
+	fclose(yyin);
 
 #ifdef DEBUG
 	module->dump();

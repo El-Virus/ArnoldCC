@@ -7,7 +7,7 @@ namespace AST::Statements {
 		if (initialValue.has_value())
 			value = initialValue->get()->getValue(scope);
 
-		llvm::AllocaInst *alloca = scope->createVariable(name);
+		llvm::AllocaInst *alloca = scope->createVariable(name, &meta.location);
 
 		if (value != nullptr)
 			IRBuilder->CreateStore(value, alloca);

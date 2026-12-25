@@ -4,6 +4,7 @@
 %define api.value.type variant
 %define api.token.constructor
 %define api.value.automove
+%define api.location.file "location.hpp"
 %parse-param {std::vector<std::unique_ptr<AST::Function>> &fprogram}
 
 %code requires {
@@ -18,18 +19,13 @@
 %code {
 	#include "lexer.h"
 
+	#define TRACK_LOCATION yylhs.value.as<std::unique_ptr<AST::MetaContainer>>()->setLocation(yylhs.location)
+
 	std::string protoName = "<UNSET>";
 
+	extern void reportError(const yy::parser::location_type *location, const char *proto, const char *message);
 	void yy::parser::error(const location_type& loc, const std::string &s) {
-		std::fprintf(stderr, "\033[1m%s:%s:%u: \033[1;31merror:\033[1;39m %s\033[0m\n",
-						loc.begin.filename->c_str(), protoName.c_str(), loc.begin.line, s.c_str());
-
-		std::rewind(yyin);
-		unsigned line = 1, ch;
-		while ((line += std::fgetc(yyin) == '\n') < loc.begin.line);
-		do {
-			ch = std::fgetc(yyin);
-		} while (std::fputc((ch != EOF) ? ch : '\n', stderr) != '\n');
+		reportError(&loc, protoName.c_str(), s.c_str());
 
 		std::exit(1);
 	}
@@ -99,24 +95,29 @@ loop		: WHILE operand statements ENDWHILE { $$ = std::make_unique<AST::Statement
 conditional : IF operand statements ENDIF { $$ = std::make_unique<AST::Statements::If>($2, $3, std::vector<std::unique_ptr<AST::Statement>>()); }
 			| IF operand statements ELSE statements ENDIF { $$ = std::make_unique<AST::Statements::If>($2, $3, $5); };
 
-readint		: READINT { $$ = std::make_unique<AST::Statements::FunctionCall>(getExternResolver("__read"), std::vector<std::unique_ptr<Operand>>()); }
+readint		: READINT { $$ = std::make_unique<AST::Statements::FunctionCall>(	getExternResolver("__read"), std::vector<std::unique_ptr<Operand>>());
+																				 TRACK_LOCATION; }
 			| RETVAL IDENTIFIER READINT { $$ = std::make_unique<AST::Statements::FunctionCall>(	getExternResolver("__read"),
-																								std::vector<std::unique_ptr<Operand>>(), $2); };
+																								std::vector<std::unique_ptr<Operand>>(), $2);
+																								TRACK_LOCATION; };
 
 print		: PRINT STRING { $$ = std::make_unique<AST::Statements::FunctionCall>(	getExternResolver("__print_char"),
-																					vector_from_il<std::unique_ptr<Operand>>({ std::make_unique<Operand>($2) })); }
+																					vector_from_il<std::unique_ptr<Operand>>({ std::make_unique<Operand>($2) }));
+																					TRACK_LOCATION; }
 			| PRINT operand { $$ = std::make_unique<AST::Statements::FunctionCall>(	getExternResolver("__print_int"),
-																					vector_from_il<std::unique_ptr<Operand>>({ $2 })); };
+																					vector_from_il<std::unique_ptr<Operand>>({ $2 }));
+																					TRACK_LOCATION; };
 
-funcall		: CALL IDENTIFIER operands { $$ = std::make_unique<AST::Statements::FunctionCall>(getFunctionResolver($2), $3); }
-			| RETVAL IDENTIFIER CALL IDENTIFIER operands { $$ = std::make_unique<AST::Statements::FunctionCall>(getFunctionResolver($4), $5, $2); };
+funcall		: CALL IDENTIFIER operands { $$ = std::make_unique<AST::Statements::FunctionCall>(getFunctionResolver($2), $3); TRACK_LOCATION; }
+			| RETVAL IDENTIFIER CALL IDENTIFIER operands {	$$ = std::make_unique<AST::Statements::FunctionCall>(getFunctionResolver($4), $5, $2);
+															TRACK_LOCATION; };
 
-return		: RETURN operand { $$ = std::make_unique<AST::Statements::Return>($2); };
+return		: RETURN operand { $$ = std::make_unique<AST::Statements::Return>($2); TRACK_LOCATION; };
 
-declaration	: DINT IDENTIFIER { $$ = std::make_unique<AST::Statements::DeclareInt>($2); }
-			| DINT IDENTIFIER INIVAL operand { $$ = std::make_unique<AST::Statements::DeclareInt>($2, $4); };
+declaration	: DINT IDENTIFIER { $$ = std::make_unique<AST::Statements::DeclareInt>($2); TRACK_LOCATION; }
+			| DINT IDENTIFIER INIVAL operand { $$ = std::make_unique<AST::Statements::DeclareInt>($2, $4); TRACK_LOCATION; };
 
-operation	: VARASSBEGIN IDENTIFIER opset VARASSEND { $$ = std::make_unique<AST::Statements::Operation>($2, $3); };
+operation	: VARASSBEGIN IDENTIFIER opset VARASSEND { $$ = std::make_unique<AST::Statements::Operation>($2, $3); TRACK_LOCATION; };
 
 opset		: /* blank */ { $$ = std::vector<std::unique_ptr<Operator>>(); }
 			| opset operator { $$ = $1; $$.push_back($2); };
@@ -136,5 +137,5 @@ operands	: /* blank */ { $$ = std::vector<std::unique_ptr<Operand>>(); }
 			| operands operand { $$ = $1; $$.push_back($2); };
 
 operand		: INTEGER { $$ = std::make_unique<Operand>($1); }
-			| IDENTIFIER { $$ = std::make_unique<Operand>($1); };
+			| IDENTIFIER { $$ = std::make_unique<Operand>($1); TRACK_LOCATION; };
 %%
